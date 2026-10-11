@@ -6,7 +6,7 @@ from .models import Team
 
 # Register your models here.
 @admin.register(User)
-class FlashSalesAdmin(admin.ModelAdmin):
+class UserAdmin(admin.ModelAdmin):
     list_display = [
         "name","email","role","specialization","team","reference","skills"
     ]

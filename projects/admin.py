@@ -7,7 +7,7 @@ from .models import Project
 
 # Register your models here.
 @admin.register(Project)
-class FlashSalesAdmin(admin.ModelAdmin):
+class ProjectAdmin(admin.ModelAdmin):
     list_display = [
         "name",
         "client_name",

@@ -15,3 +15,7 @@ class Project(models.Model):
     deadline = models.DateField()
     created_at = models.DateField(auto_now_add=True)
     updated_at = models.DateField(auto_now=True)
+
+
+    def __str__(self):
+        return self.name

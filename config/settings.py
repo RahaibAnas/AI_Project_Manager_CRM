@@ -41,7 +41,8 @@ INSTALLED_APPS = [
     # "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
     "accounts.apps.AccountsConfig",
-    "projects.apps.ProjectsConfig"
+    "projects.apps.ProjectsConfig",
+    "tasks.apps.TasksConfig",
 ]
 
 MIDDLEWARE = [
