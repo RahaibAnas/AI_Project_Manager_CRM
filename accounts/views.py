@@ -1,47 +1,45 @@
-from django.shortcuts import render, get_object_or_404
+
+from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
 from django.contrib.auth import authenticate
 
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.decorators import api_view
-from rest_framework.decorators import permission_classes
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
 
-from .serializers import UserSerializer, TeamSerializer,CustomUserSerializer
+from .serializers import UserSerializer, TeamSerializer, CustomUserSerializer
 from .permissions import IsAdmin
 
 User = get_user_model()
-
-# Create your views here.
 
 
 @api_view(["POST"])
 @permission_classes([IsAdmin])
 def register(request):
-    print(request.path)
     is_many = isinstance(request.data, list)
     serializer = UserSerializer(data=request.data, many=is_many)
+
     if not serializer.is_valid():
         return Response(
             {"success": False, "error": serializer.errors},
             status=status.HTTP_400_BAD_REQUEST,
         )
+
     serializer.save()
-    return Response(
-        {
-            "success": True,
-            "message": "User Registered successfully",
-        }
-    )
+
+    return Response({
+        "success": True,
+        "message": "User Registered successfully",
+    })
 
 
 @api_view(["POST"])
 def login(request):
-    data = request.data
-    email = data.get("email")
-    password = data.get("password")
+    email = request.data.get("email")
+    password = request.data.get("password")
     user = authenticate(request, username=email, password=password)
 
     if user is None:
@@ -49,10 +47,15 @@ def login(request):
             {"success": False, "error": "invalid Credentials"},
             status=status.HTTP_400_BAD_REQUEST,
         )
+
+    user.token_version += 1
     user.token_verified = True
-    user.save(update_fields=["token_verified"])
+    user.save(update_fields=["token_version", "token_verified"])
+
     refresh = RefreshToken.for_user(user)
     refresh["token_verified"] = user.token_verified
+    refresh["token_version"] = user.token_version
+
     return Response(
         {
             "success": True,
@@ -82,6 +85,7 @@ def profile(request):
 @permission_classes([IsAuthenticated])
 def logout(request):
     refresh = request.data.get("refresh")
+
     if not refresh:
         return Response(
             {"success": False, "message": "Refresh token required"},
@@ -90,36 +94,47 @@ def logout(request):
 
     try:
         token = RefreshToken(refresh)
+
+        if str(token.get("user_id")) != str(request.user.pk):
+            return Response(
+                {"success": False, "message": "Invalid refresh token"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if token.get("token_version") != request.user.token_version:
+            return Response(
+                {"success": False, "message": "Invalid or expired token"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         token.blacklist()
 
+        request.user.token_version += 1
         request.user.token_verified = False
-        request.user.save(update_fields=["token_verified"])
+        request.user.save(update_fields=["token_version", "token_verified"])
 
         return Response(
             {"success": True, "message": "User successfully Logout"},
             status=status.HTTP_202_ACCEPTED,
         )
-    except Exception:
 
+    except TokenError:
         return Response(
-            {"success": False, "message": "invalid or expired token"},
+            {"success": False, "message": "Invalid or expired token"},
             status=status.HTTP_400_BAD_REQUEST,
         )
-
-
-# ==========================================
 
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def team_view(request):
-    data_list = None
     if request.user.role == "ADMIN":
         data_list = User.objects.all()
     else:
-        data_list = User.objects.filter(team__name=request.user.team)
+        data_list = User.objects.filter(team=request.user.team)
 
     serializer = CustomUserSerializer(data_list, many=True)
+
     return Response({"success": True, "data": serializer.data})
 
 
@@ -127,7 +142,7 @@ def team_view(request):
 @permission_classes([IsAuthenticated])
 def team_detail_view(request, reference_key):
     data = get_object_or_404(User, reference=reference_key)
-    print(data)
+
     if data.team != request.user.team:
         return Response(
             {"success": False, "error": "data not found"},
@@ -135,7 +150,8 @@ def team_detail_view(request, reference_key):
         )
 
     serializer = UserSerializer(data)
-    print(serializer.data)
+
     return Response(
-        {"success": True, "data": serializer.data}, status=status.HTTP_200_OK
+        {"success": True, "data": serializer.data},
+        status=status.HTTP_200_OK,
     )

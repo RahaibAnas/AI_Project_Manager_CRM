@@ -1,3 +1,5 @@
+# urls.py
+
 """
 URL configuration for config project.
 
@@ -22,4 +24,5 @@ urlpatterns = [
     path("auth/", include("accounts.urls")),
     path("projects/", include("projects.urls")),
     path("tasks/", include("tasks.urls")),
+    path("ai/",include('ai.urls'))
 ]

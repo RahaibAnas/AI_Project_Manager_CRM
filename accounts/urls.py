@@ -1,3 +1,5 @@
+# urls.py
+
 from django.urls import path
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from .views import register, login, profile, logout, team_view,team_detail_view

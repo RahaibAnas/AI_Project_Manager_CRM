@@ -1,3 +1,5 @@
+# urls.py
+
 from django.urls import path
 
 from .views import tasks_view,tasks_detail_view,my_tasks_view
