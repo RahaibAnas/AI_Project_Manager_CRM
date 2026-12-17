@@ -1,7 +1,13 @@
 -e file:///home/rahaib-anas/Code/Python/Backend/2/AI_Project_Manager_CRM
 asgiref==3.12.1
+certifi==2026.11.20
+charset-normalizer==3.5.3
 django==6.1.2
 djangorestframework==3.18.3
 djangorestframework-simplejwt==5.5.1
+idna==3.20
 pyjwt==2.15.1
+python-dotenv==1.2.4
+requests==2.34.2
 sqlparse==0.6.0
+urllib3==2.8.0
