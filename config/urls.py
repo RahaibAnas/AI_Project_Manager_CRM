@@ -24,5 +24,5 @@ urlpatterns = [
     path("auth/", include("accounts.urls")),
     path("projects/", include("projects.urls")),
     path("tasks/", include("tasks.urls")),
-    path("ai/",include('ai.urls'))
+    # path("ai/",include('ai.urls'))
 ]
